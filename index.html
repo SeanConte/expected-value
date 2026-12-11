@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Expected Value</title>
+<style>
+:root{--ink:#192f30;--muted:#576864;--line:#dedfd8;--green:#106657;--paper:#f7f6f0;--card:#fffefa;--soft:#e6f3ed;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,p{margin:0}h1,h2{font-family:var(--serif);font-weight:500;letter-spacing:-.035em;line-height:1.1}h1{font-size:clamp(2rem,4vw,2.75rem)}h2{font-size:1.75rem}
+button,input,select{font:inherit;color:inherit;font-variant-numeric:tabular-nums}button,select{cursor:pointer}button{background:none;display:inline-flex;align-items:center;justify-content:center;border:0;padding:0;gap:8px;font-size:.95rem;font-weight:500;border-radius:8px;min-height:38px}
+button:hover{color:var(--green);background:#edf2ee}button:disabled{opacity:.52;cursor:default}
+:focus-visible{outline:3px solid #2977b0;outline-offset:3px}svg{display:block}.ico{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+main{width:min(1112px,94%);margin:0 auto 38px}
+header,.row,.actions,.title,.statrow,.legend{display:flex;align-items:center}header,.row{justify-content:space-between;gap:12px}
+header{padding:29px 0 24px}.title{gap:14px}.brand{width:43px;height:43px}.actions{gap:10px}.actions button,.clear{padding:0 10px}.rule{width:1px;height:21px;background:#d2d6cf}
+.panel{background:var(--card);border-radius:18px;border:1px solid #dadcd4;box-shadow:0 2px 4px #273b2910;overflow:hidden}
+.work{display:grid;grid-template-columns:45% 55%}
+.playarea{display:flex;align-items:center;justify-content:center;flex-direction:column;padding:16px 14px 27px;background:radial-gradient(#74857924 .8px,transparent 1px) center / 16px 16px,#fafaf5;border-right:1px solid var(--line);position:relative}
+.wheel{width:min(100%,389px);overflow:visible;touch-action:pan-y}
+.controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;width:100%;margin-top:9px}
+.controls button,.outline,select{background:var(--card);border:1px solid #ccd2ca;box-shadow:0 1px 2px #132a2008;border-radius:9px}
+.controls button{min-height:46px;padding:0 16px;font-size:1rem;font-weight:600}
+.controls button:hover,.outline:hover,select:hover{border-color:var(--green);background:#f1f7f3}
+.controls .primary{background:var(--green);border-color:var(--green);color:white;padding:0 20px}
+.controls .primary:hover{background:#0d5146}.controls .primary .ico{fill:currentColor;width:16px}
+.settings{padding:30px 34px 28px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.select{position:relative}select{font-size:.93rem;min-height:39px;appearance:none;padding:6px 38px 6px 14px;width:100%}.select .ico{position:absolute;right:11px;top:10px;pointer-events:none;width:16px}
+.grid{display:grid;grid-template-columns:22px 1fr 26px 1fr 26px 1.07fr 28px;align-items:center;column-gap:4px;text-align:center}
+.head{font-size:.89rem;color:var(--muted);margin-top:25px;margin-bottom:4px;font-weight:500}
+.entry{padding:7px 0}.swatch{width:16px;height:16px;border-radius:50%;border:1px solid #183c3026}
+.field{display:flex;gap:4px;align-items:center;border:1px solid #ced4ce;border-radius:8px;padding:0 12px;background:white;height:44px;color:#566963}
+.field:focus-within{outline:2px solid var(--green);outline-offset:1px}.field:has(:invalid){border-color:#b03e20}
+input{background:transparent;padding:0;border:0;width:100%;min-width:0;outline:none!important;color:var(--ink);text-align:right;font-weight:500;font-size:1.07rem;appearance:textfield}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{appearance:none}
+.op{font-size:1.22rem;color:#677671}.term{font-size:1.1rem;font-weight:600;overflow-wrap:anywhere}.remove{color:#72807d}.remove:hover{color:#a03823;background:#fbeeea}.remove .ico{width:17px;height:17px}
+.tools{border-top:1px solid var(--line);padding-top:11px;margin:9px 0 20px}
+.add{color:var(--green);font-weight:600;padding:0 6px;margin-left:-5px}.check{color:var(--muted);display:flex;font-size:.9rem;align-items:center;gap:6px}.check .ico{color:var(--green);width:17px}
+#warning{color:#93361c;margin:-8px 0 14px;font-size:.93rem}
+.answer{border-radius:12px;background:var(--soft);padding:18px 21px 17px;color:#124e45}
+.answer .row{flex-wrap:wrap}.answerName{display:flex;align-items:center;font-size:1.06rem;gap:7px;font-weight:600}
+#reveal{width:32px;min-height:32px;color:#386a60}#reveal:hover{background:#d0e8df}
+.ev{font:600 2rem/1.1 var(--serif);letter-spacing:-.03em;overflow-wrap:anywhere}
+.equation{font:1.16rem/1.4 var(--serif);margin-top:8px;overflow-wrap:anywhere}
+.sim{margin-top:20px;padding:24px 32px 25px}
+.sim .title{gap:10px}.sim .title .ico{width:25px;height:25px;color:var(--green)}
+.clear{color:var(--muted);padding-right:4px}.clear .ico{width:17px}
+.results{display:grid;grid-template-columns:31% 1fr;gap:26px;margin-top:19px}
+.stats{display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:20px 14px;border-right:1px solid var(--line);padding:4px 15px 4px 0}
+.stat span{color:var(--muted);font-size:.91rem}.stat strong{display:block;font:500 1.75rem/1.3 var(--serif);overflow-wrap:anywhere;margin-top:3px}.stat:last-child strong{color:var(--green)}
+.plot{min-width:0}.legend{gap:21px;justify-content:flex-end;font-size:.88rem;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:7px}.sample{width:23px;border-top:3px solid var(--green)}.sample.dash{border-top:2px dashed #b5692f}
+#chart{width:100%;height:154px;overflow:visible}.plotbox{position:relative}#empty{position:absolute;inset:0 0 0 36px;display:grid;place-items:center;font-size:.94rem;color:var(--muted);text-align:center;pointer-events:none}#empty span{background:var(--card);padding:5px 12px;border-radius:5px}
+dialog{border:1px solid var(--line);border-radius:16px;max-width:min(490px,92vw);padding:26px 30px;background:var(--card);color:inherit}dialog::backdrop{background:#132d2b66}dialog p{margin-top:16px}dialog button{width:36px}
+@media(max-width:1040px){.settings{padding:23px}.grid{grid-template-columns:20px 1fr 18px 1fr 18px 1.1fr 24px}.controls button,.controls .primary{padding:0 12px}.controls{gap:6px}.playarea{padding:14px 10px 20px}.field{padding:0 8px}.results{grid-template-columns:36% 1fr}}
+@media(max-width:870px){main{width:min(94%,630px)}.work,.results{grid-template-columns:100%}.playarea{border:0;border-bottom:1px solid var(--line)}.wheel{width:min(74vw,330px)}.settings,.sim{padding:22px 24px}.stats{border:0;grid-template-columns:repeat(4,1fr);padding:0}.stat strong{font-size:1.45rem}.results{gap:14px}.legend{justify-content:center}header{padding:21px 0}.actions{gap:3px}.actions button{padding:0 7px}.title{gap:9px}.brand{width:35px;height:35px}}
+@media(max-width:590px){.actions button span,.rule{display:none}.actions button{width:36px}.actions .ico{width:21px;height:21px}header{gap:4px;padding:17px 2px}h1{font-size:clamp(1.48rem,7vw,2rem)}h2{font-size:1.52rem}.brand{width:30px;height:30px}.settings,.sim{padding:17px 15px}.panel{border-radius:14px}.grid{grid-template-columns:16px 1fr 14px 1fr 14px 1.16fr 22px;column-gap:2px}.head{font-size:.81rem;margin-top:17px}.swatch{width:12px;height:12px}.field{padding:0 5px;gap:1px}.term,input{font-size:1rem}.op{font-size:1rem}.entry{padding:5px 0}.tools{margin:8px 0 12px;padding-top:6px}.answer{padding:13px}.answer .row{gap:3px}.answerName{font-size:.96rem;gap:2px}.ev{font-size:1.65rem}.equation{font-size:1.08rem}.sim{margin-top:14px}.stats{grid-template-columns:1fr 1fr;gap:12px 20px}.legend{font-size:.82rem;gap:12px}.controls button,.controls .primary{padding:0 10px;font-size:.94rem;min-height:43px}.controls{gap:6px;margin-top:4px}.playarea{padding:7px 5px 17px}.clear{font-size:.88rem;padding:0}.sim .title .ico{display:none}.select select{font-size:.88rem;padding-left:10px}}
+@media(max-width:380px){.settings,.sim{padding:14px 10px}.controls .primary .ico{display:none}.grid{grid-template-columns:13px 1fr 12px 1fr 12px 1.21fr 18px}.head{font-size:.72rem}.controls button,.controls .primary{padding:0 8px}.answerName{font-size:.91rem}.check{font-size:.82rem}.term{font-size:.89rem}}
+#shortResult{display:none}
+@media(max-width:870px){#shortResult{display:block;margin-top:12px;color:var(--green);font-weight:600;font-size:.92rem}}
+
+.toolbar,.cluster,.unitBox,.scale,#bar,#pref,.modes,.idLine,.cardHeader,.editLine{display:flex;align-items:center;gap:10px}
+.toolbar,#bar,.cardHeader,.editLine{justify-content:space-between;flex-wrap:wrap}
+.toolbar{margin-bottom:16px;gap:12px}
+.unitBox,#pref{font-size:.94rem}.unitBox{flex-wrap:wrap}
+#unitName,.name{width:105px;border:1px solid #d2d8d1;border-radius:7px;padding:7px;text-align:left;background:white}
+#more{padding:0 14px;color:var(--green);font-weight:600}
+#reveal{padding:0 9px;width:auto;color:var(--muted)}
+.scale{font-size:.86rem;color:var(--muted);gap:6px}
+.scale b{font-weight:500;margin-right:6px}.scale{flex-wrap:wrap}
+#loss{color:#9e2430}#gain{color:#0a6456}
+#ramp{position:relative;height:13px}
+#ramp:after{content:"";position:absolute;inset:-2px auto -2px 50%;border-left:1px solid #2c413d}
+@media(max-width:590px){#scale #ramp{width:90px}#scale{overflow-wrap:anywhere}}
+.scale i{background:#f3f4f1;width:120px;height:12px;border-radius:4px;border:1px solid #1733291c}
+#bar{margin:0 0 14px;padding:12px 18px;background:var(--card);border-radius:14px;border:1px solid var(--line)}#bar .controls{margin:0}
+#rounds{color:var(--green);font-weight:600}
+#board{display:grid;gap:14px;grid-template-columns:repeat(var(--size),minmax(0,1fr))}
+#board article{min-width:0}
+.single #bar,.single .cardHeader,.single .snapshot,.single .editLine,.single #pref,.single .details,.multi #clear,.multi .setupHead,.multi #shortResult{display:none}
+.multi .work{display:block}.multi .playarea{padding:2px 12px 9px;border-right:0;background-color:transparent;border-bottom:1px solid var(--line)}
+.multi .wheel{width:min(100%,var(--diameter))}
+.cardHeader{flex-wrap:nowrap;padding:12px 14px 8px;gap:6px}
+.name{font:1.27rem var(--serif);width:100%;border:1px solid transparent;background:none;min-width:0;padding:5px 3px;text-overflow:ellipsis}
+.name:hover,.name:focus{border-color:var(--line)}.name:focus-visible,#unitName:focus-visible{outline:2px solid var(--green)!important}
+.badge{font-weight:600;color:white;background:var(--green);border-radius:50%;display:inline-grid;place-items:center;flex:none;width:27px;height:27px;font-size:.91rem}
+.cardHeader button{min-width:27px;color:var(--muted)}
+.snapshot{padding:10px 16px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.86rem;color:var(--muted)}
+.snapshot div{min-width:0}.snapshot strong{display:block;color:var(--ink);font:500 1.28rem var(--serif);overflow-wrap:anywhere;margin-top:2px}
+.snapshot .net strong{font-weight:bold;color:var(--green)}
+.snapshot .pred{background:var(--soft);padding:5px 8px;margin:-5px 0 0 -8px;border-radius:7px}
+.editLine{margin:7px 12px 8px;gap:4px}.editLine button{padding:0 5px;font-size:.9rem;color:var(--green)}
+.multi .settings{padding:12px 14px 16px;border-top:1px solid var(--line)}
+.multi .head{margin:12px 0 2px}.multi .grid{grid-template-columns:13px minmax(0,1fr) 14px minmax(0,1.2fr) 20px;column-gap:2px}
+.multi .grid>*:nth-child(5),.multi .head span:nth-child(6),.multi .term,.multi .answer{display:none}
+.multi .field{padding:0 5px;gap:1px;height:39px}.multi .entry{padding:4px 0}
+.multi .tools{margin:6px 0;padding-top:4px;flex-wrap:wrap;gap:3px}.multi .add{font-size:.89rem}.multi .head{font-size:.84rem}
+.multi .details{font-size:.9rem;overflow-wrap:anywhere}
+#warning{margin:10px 0}#notice{color:var(--muted);font-size:.92rem;text-align:center}#notice:not(:empty){padding-top:12px}
+.modes{padding:3px;background:#eeefe9;border-radius:9px;gap:2px}.modes button{min-height:32px;padding:0 11px;font-size:.9rem}.modes button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #0002;color:var(--green);font-weight:600}
+#left{display:grid;align-content:center}.leader{padding:0 14px 0 0}.leader+.leader{margin-top:15px}
+.leader span{display:block;color:var(--muted);font-size:.9rem;margin-bottom:2px}.leader b{font:500 1.3rem var(--serif);overflow-wrap:anywhere}
+.legend{flex-wrap:wrap;gap:6px 16px}.legend span{overflow-wrap:anywhere}.legend .sample{flex:none}
+.simTitle{flex-wrap:wrap}.simTitle .cluster{flex-wrap:wrap}
+#chart{height:174px}
+@media(max-width:1000px){.multi{width:96%}.multi #board{gap:9px}.multi .cardHeader{padding:9px}.multi .snapshot{padding:10px 12px 0}.multi .snapshot strong{font-size:1.13rem}.multi .editLine{margin:6px 7px}.multi .editLine button{font-size:.85rem}.multi .settings{padding:10px}.scale i{width:85px}}
+@media(max-width:900px){#board[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}.multi .wheel{max-width:245px}}
+@media(max-width:870px){.scale{order:3;width:100%;justify-content:center}.scale i{width:125px}.multi #left{grid-template-columns:1fr 1fr;gap:10px}.leader+.leader{margin:0}.multi .sim{padding:16px}.multi .playarea{padding:1px 6px 6px}}
+@media(max-width:730px){#board[data-n="3"]{grid-template-columns:repeat(2,minmax(0,1fr))}#bar{justify-content:center;padding:9px;gap:4px}#bar .controls button{min-height:40px}.multi .cardHeader{gap:3px}.multi .name{font-size:1.05rem}.multi .snapshot{grid-template-columns:1fr 1fr}.multi .editLine{flex-wrap:wrap}.multi .simTitle .cluster{gap:7px}.multi .simTitle select{font-size:.85rem}.toolbar{gap:6px}.scale{margin:5px 0}.unitBox{gap:5px}}
+@media(max-width:590px){.simTitle .cluster{justify-content:space-between;width:100%}.multi .simTitle .cluster{flex-wrap:wrap}.toolbar{justify-content:space-between}#reveal span{display:none}#reveal{padding:0 5px}.toolbar .cluster{gap:4px}#more{padding:0 8px;gap:4px;font-size:.89rem}.scale{font-size:.82rem}.multi .snapshot{grid-template-columns:1fr;gap:7px}.multi .snapshot strong{font-size:1.1rem}.multi .snapshot .pred{margin:0 -4px;padding:4px}.multi .badge{width:21px;height:21px;font-size:.8rem}.multi .cardHeader{padding:5px}.multi .cardHeader button{min-width:20px}.multi .name{font-size:1rem}.multi .editLine button{min-height:31px}.multi .editLine{justify-content:center}.multi .settings{padding:7px}.multi .grid{grid-template-columns:10px minmax(0,1fr) minmax(0,1.1fr) 15px}.multi .op,.multi .prefix,.multi .head span:nth-child(3){display:none}.multi .field{padding:0 2px;font-size:.78rem}.multi .head{font-size:.7rem}.multi .swatch{width:9px;height:9px}.multi .select select{max-width:100%;padding-left:6px}.multi .select{min-width:0}.leader b{font-size:1.08rem}.multi #board{gap:6px}.multi .settings .tools{justify-content:center}.multi .check{display:none}.multi .details{font-size:.82rem}.multi .head span:nth-child(2){font-size:0}.multi .head span:nth-child(2)::after{content:"Chance";font-size:.7rem}.multi .settings .field:focus-within{position:relative;z-index:2;min-width:85px}.multi .settings label:nth-child(4):focus-within{justify-self:end}}
+@media(max-width:380px){.unitBox label{display:none}.multi .settings input{font-size:.88rem}.multi .name{font-size:.9rem}.multi .sim{padding:10px}}
+
+.spinGroup{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+#auto{padding:0 14px;min-height:46px;font-weight:600}
+#auto[aria-pressed=true]{background:#e4f2ea;border-color:var(--green);color:var(--green)}
+.multi header{padding:18px 0 16px}.multi .toolbar{margin-bottom:12px}
+.multi .sim{margin-top:12px;padding:17px 24px 16px}.multi .results{margin-top:9px}
+.multi #bar{padding:8px 14px;margin-bottom:12px}.multi #chart{height:155px}
+@media(min-width:901px) and (max-height:970px){.multi .wheel{max-width:211px}.multi .cardHeader{padding:7px 14px 2px}.multi .editLine{margin:2px 12px 4px}.multi .playarea{padding-bottom:4px}.multi #chart{height:141px}}
+@media(max-width:900px){#bar{justify-content:center;gap:4px 13px}#auto{min-height:38px}.multi .sim{padding:14px}}
+@media(max-width:590px){.spinGroup{display:contents}#bar{gap:4px 7px}.multi #bar{padding:8px 4px}.multi #bar .cluster{gap:7px}.multi #bar button,#rounds{font-size:.88rem}#auto{padding:0 9px}.multi .controls button{padding:0 9px}.multi .cardHeader button{min-height:31px}}
+.motionLabel{display:flex;align-items:center;gap:9px;margin-top:18px;color:var(--green);font-weight:600}
+#motion{appearance:auto;accent-color:var(--green);width:18px;height:18px}
+#motion:focus-visible{outline:2px solid var(--green)!important}
+</style></head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></symbol>
+<symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9.2 9a2.85 2.85 0 1 1 4.6 2.3C12.6 12.1 12 12.5 12 14m0 3v.1"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="hidden" viewBox="0 0 24 24"><path d="M3 3l18 18M5 8l-3 4q8 12 16 4M9 5q7-2 13 7l-2 2"/></symbol>
+</defs></svg>
+<main>
+<header>
+<div class="title">
+<svg class="brand" viewBox="0 0 44 44" aria-hidden="true"><path fill="#19776a" d="M23 2a20 20 0 0 1 0 40Z"/><path fill="#d75d64" d="M20 2v19L2 27A20 20 0 0 1 20 2Z"/><path fill="#05564c" d="M20 24v18A20 20 0 0 1 3 30Z"/></svg>
+<h1>Expected Value</h1></div>
+<div class="actions">
+<button id="help" aria-label="How it works" title="How it works"><svg class="ico"><use href="#question"/></svg><span>How it works</span></button>
+<div class="rule"></div>
+<button id="resetAll" aria-label="Reset all" title="Reset all"><svg class="ico"><use href="#reset"/></svg><span>Reset all</span></button>
+</div></header>
+<div class="toolbar">
+<div class="cluster"><button id="more" class="outline"><svg class="ico" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>Add spinner</button>
+<button id="reveal"><svg class="ico"><use href="#eye"/></svg><span>Hide answer</span></button></div>
+<div class="scale" id="scale"><b>Payoff</b><span id="loss"></span><i id="ramp"></i><span id="gain"></span></div>
+<div class="unitBox"><label for="unit">Units</label><div class="select"><select id="unit">
+<option value="$">Dollars</option><option value="€">Euros</option><option value="£">Pounds</option>
+<option value="pts">Points</option><option value="utils">Utility</option><option value="lives">Lives</option>
+<option value="min">Minutes</option><option value="hr">Hours</option><option value="days">Days</option>
+<option value="">Unitless</option><option value="custom">Custom</option></select>
+<svg class="ico" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></div>
+<input id="unitName" hidden maxlength="10" placeholder="e.g. miles" aria-label="Custom unit label"></div></div>
+
+<div id="bar"><div class="spinGroup"><div id="dock"></div><button id="auto" class="outline" aria-pressed="false">Auto spin</button></div><div class="cluster"><b id="rounds"></b><button id="clearAll" class="clear"><svg class="ico"><use href="#reset"/></svg>Clear spins</button></div></div>
+<div id="board"></div>
+<p role="alert" hidden id="warning">Enter whole percentages from 0 to 100 and payoffs from −9,999.99 to 9,999.99 with up to two decimal places.</p>
+<div id="notice" role="status"></div>
+<section class="panel sim" aria-labelledby="simulation">
+<div class="row simTitle"><div class="title"><svg class="ico" viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 4 6-9"/></svg><h2 id="simulation">Simulation</h2></div>
+<div class="cluster">
+<label id="pref">Prefer <span class="select"><select id="goal"><option value="1">Higher values</option><option value="-1">Lower values</option></select><svg class="ico" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></span></label>
+<div class="modes"><button id="totals">Total</button><button id="means">Average</button></div>
+<button class="clear" id="clear"><svg class="ico"><use href="#reset"/></svg>Clear spins</button></div></div>
+<div class="results">
+<div id="left" aria-live="polite"></div>
+<div class="plot"><div class="legend" id="legend"></div>
+<div class="plotbox"><svg id="chart" role="img" aria-label="Results by spin"></svg><div id="empty"><span>Spin the wheel to start.</span></div></div>
+</div></div></section>
+<div class="sr" id="status" role="status"></div>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="row"><h2 id="guideTitle">How it works</h2><form method="dialog"><button aria-label="Close"><svg class="ico"><use href="#close"/></svg></button></form></div>
+
+<label class="motionLabel"><input type="checkbox" id="motion"> Animate spins</label>
+<p><b>Read the wheel.</b> Slice size shows probability. Teal means a positive payoff, red means a negative payoff, and zero is neutral. Larger absolute payoffs appear darker. The largest absolute payoff across all displayed wheels sets both ends of the scale. To find the expected value, multiply each payoff by its probability and add the results.</p>
+<p><b>Try a prediction.</b> Hide the answer. Can you earn the expected value in one spin? Try ten spins and then a thousand. Each pointer shows the last result in the batch. With multiple wheels, Auto spin repeats a round until you pause.</p>
+<p><b>Add a spinner</b> to run independent trials side by side. New spinners automatically run as many trials as the others have already had. Removing a spinner keeps the remaining results. Editing probabilities or payoffs starts a fresh run for everyone.</p>
+<p><b>Compare results.</b> Total adds up all payoffs. Average divides the total by the number of spins. Dashed lines show the corresponding expectations. Choose lower values for costs or waiting times. How often does the current leader change?</p>
+<p>Changing a percentage adjusts other slices to keep the sum at 100%. Changing units relabels all results without converting them.</p>
+</dialog>
+<template id="wheelTemplate"><svg class="wheel" viewBox="-200 -205 400 405" role="img" aria-label="Prize wheel">
+<defs>
+<filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#263d35" flood-opacity=".2"/></filter>
+<linearGradient id="metal" x2=".7" y2="1"><stop stop-color="#fffbeb"/><stop offset=".65" stop-color="#f4f0df"/><stop offset="1" stop-color="#dedac9"/></linearGradient>
+<radialGradient id="shade"><stop offset="0" stop-color="white" stop-opacity=".025"/><stop offset=".94" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="#132e27" stop-opacity=".06"/></radialGradient>
+</defs>
+<circle r="184" fill="url(#metal)" stroke="#223e3b" stroke-width="3" filter="url(#shadow)"/>
+<g class="disk"><g class="ticks" stroke="#203937" stroke-linecap="round"></g>
+<g class="rotor"></g></g><circle r="166" fill="url(#shade)" stroke="#203937" stroke-width="2"/>
+<g class="labels" text-anchor="middle" font-family="Georgia,serif"></g>
+<g filter="url(#shadow)" stroke="#1c3835"><circle r="21" fill="url(#metal)" stroke-width="2.6"/><circle r="8.5" fill="#223f3b"/><circle r="2.5" cx="-2" cy="-2" fill="#fff" opacity=".26" stroke="none"/></g>
+<g class="pointer" filter="url(#shadow)"><path d="M-14-194Q-16-199-10-199H10Q16-199 14-194L3-153Q0-145-3-153Z" fill="#1b3432" stroke="#fffef6" stroke-width="2"/><circle cy="-189" r="3.7" fill="#f9f5e9"/></g>
+</svg>
+</template>
+<template id="preset"><div class="select"><select class="preset" aria-label="Choose an example"><option value="prize">Prize wheel</option><option value="fair">Break even</option><option value="rare">Rare win</option><option value="sure">Sure thing</option><option value="custom" disabled>Custom</option></select>
+<svg class="ico" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></div></template>
+<div class="controls" id="controls">
+<button class="primary" data-n="1"><svg class="ico" viewBox="0 0 24 24"><path d="M5 4Q5 2 7 3L21 12 7 21Q5 22 5 20Z"/></svg><span>Spin once</span></button>
+<button data-n="10" aria-label="Add 10 spins">+10</button><button data-n="100" aria-label="Add 100 spins">+100</button><button data-n="1000" aria-label="Add 1,000 spins">+1,000</button>
+</div>
+<script id="model">
+"use strict";
+// Probabilities are whole percentages, payoffs and totals are integer cents.
+const examples = {
+  prize: [[50,200],[20,600],[30,-400]],
+  fair:  [[50,200],[50,-200]],
+  rare:  [[10,1900],[90,-100]],
+  sure:  [[100,100]]
+};
+function example(key){
+  return examples[key].map(([p,v],id)=>({p,v,id}));
+}
+function expected(rows){
+  return rows.reduce((sum,r)=>sum+r.p*r.v,0)/100;
+}
+// Use the last other slice as the remainder, then work back if it runs out.
+function adjust(baseline,i,p){
+  const out=baseline.slice();
+  let difference=p-out[i];
+  out[i]=p;
+  for(let j=out.length-1;j>=0 && difference;j--){
+    if(j===i) continue;
+    const change=Math.min(difference,out[j]);
+    out[j]-=change;
+    difference-=change;
+  }
+  return out;
+}
+function addSlice(rows){
+  const r=rows.reduce((best,x)=>x.p>best.p?x:best);
+  const p=Math.min(10,Math.floor(r.p/2));
+  r.p-=p;
+  let id=0;
+  while(rows.some(s=>s.id===id)) id++;
+  rows.push({id,p,v:0});
+}
+function removeSlice(rows,i){
+  const [old]=rows.splice(i,1);
+  rows[rows.length-1].p+=old.p;
+}
+function choose(rows,u){
+  let edge=0;
+  for(let i=0;i<rows.length;i++){
+    edge+=rows[i].p;
+    if(u*100<edge) return i;
+  }
+  throw new Error('Draw outside the probability distribution');
+}
+function createRun(){return {n:0,total:0,last:null,points:[],min:Infinity,max:-Infinity}}
+function simulate(rows,run,n,random=Math.random){
+  let i;
+  for(let k=0;k<n;k++){
+    i=choose(rows,random());
+    run.last=rows[i].v;
+    run.total+=run.last;
+    run.n++;
+    const mean=run.total/run.n;
+    run.points.push(mean);
+    run.min=Math.min(run.min,mean);
+    run.max=Math.max(run.max,mean);
+  }
+  return i;
+}
+let unit='$';
+function currency(){return ['$','€','£'].includes(unit)}
+function suffix(n){
+ if(!unit||currency())return '';
+ const singular={pts:'pt',utils:'util',lives:'life',days:'day'};
+ return ' '+(n===1&&Object.hasOwn(singular,unit)?singular[unit]:unit);
+}
+function compareOptions(sets,goal){
+ const values=sets.map(expected);
+ const target=goal*Math.max(...values.map(v=>v*goal));
+ return values.map((v,i)=>({win:v===target,value:v,
+   below:sets[i].reduce((n,r)=>n+(r.v<0?r.p:0),0),
+   range:sets[i].filter(r=>r.p).map(r=>r.v)}));
+}
+function money(cents,precise=false,compact=false){
+  const places=precise?4:2;
+  const units=Math.round(Math.abs(cents)*10**(places-2))/10**places;
+  return (cents<0 && units?'−':'')+(currency()?unit:'')+units.toLocaleString('en-US',{minimumFractionDigits:currency()&&!compact?2:0,maximumFractionDigits:places})+suffix(units);
+}
+
+// A common symmetric domain keeps equal absolute values equally dark.
+function maxPayoff(sets){
+ return Math.max(0,...sets.flat().map(r=>Math.abs(r.v)));
+}
+function lightness(value,limit){
+ if(!value||!limit)return .965;
+ return .928-.526*Math.pow(Math.min(1,Math.abs(value)/limit),.82);
+}
+function shade(value,limit){
+ if(!value||!limit)return '#f3f4f1';
+ const l=lightness(value,limit);
+ const c=value<0?Math.min(.166,l*.39,(1-l)*.50):Math.min(.122,l*.175,(1-l)*.62);
+ return 'oklch('+l.toFixed(5)+' '+c.toFixed(5)+' '+(value<0?24:179)+')';
+}
+// One full turn plus the distance to the target. Brake over the last part.
+function travel(from,target){
+ return 360+(360+target-from)%360;
+}
+function progress(t){
+ const coast=.32;
+ if(t<=coast)return t*2/(1+coast);
+ return 1-(1-t)**2/(1-coast**2);
+}
+function advance(w,n,random=Math.random){
+ const index=simulate(w.rows,w.run,n,random);
+ const start=w.rows.slice(0,index).reduce((a,r)=>a+r.p,0);
+ w.target=360-3.6*(start+w.rows[index].p*(.2+.6*random()));
+}
+function newSpinner(rows,prior=0,random=Math.random){
+ const w={rows,run:createRun(),turn:0,target:0};
+ if(prior){advance(w,prior,random);w.turn=w.target}
+ return w;
+}
+function winners(values,goal){
+ const target=goal*Math.max(...values.map(v=>goal*v));
+ return values.flatMap((v,i)=>v===target?[i]:[]);
+}
+
+</script>
+<script>
+"use strict";
+const $=s=>document.getElementById(s);
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+$('motion').checked=!reduced.matches;
+const spinButtons=[...document.querySelectorAll('[data-n]')];
+const pos=(angle,d)=>[d*Math.sin(angle*Math.PI/180),-d*Math.cos(angle*Math.PI/180)];
+const fmt=(n)=>n.toLocaleString('en-US');
+const payoff=v=>money(v,false,true);
+function rowMarkup(rows){
+  return rows.map((r,i)=>
+   '<div class="entry grid"><span class="swatch" ></span>'+
+   '<label class="field"><input type="number" min="0" max="100" step="1" required inputmode="numeric" aria-label="Probability '+(i+1)+' in percent" data-i="'+i+'" data-key="p" value="'+r.p+'" '+(rows.length===1?'readonly':'')+'>%</label>'+
+   '<span class="op">×</span><label class="field"><span class="prefix"></span><input type="number" step="0.01" min="-9999.99" max="9999.99" required aria-label="Payoff '+(i+1)+' amount" data-i="'+i+'" data-key="v" value="'+r.v/100+'"></label>'+
+   '<span class="op">=</span><span class="term"></span>'+
+   '<button class="remove" data-remove="'+i+'" title="Remove outcome '+(i+1)+'" aria-label="Remove outcome '+(i+1)+'" '+(rows.length===1?'hidden':'')+'><svg class="ico"><use href="#close"/></svg></button></div>').join('');
+}
+const presets={prize:'Prize wheel',rare:'Rare win',sure:'Sure thing',fair:'Break even'};
+const inks=['#126857','#a45424','#544791','#2369aa'];
+const letter=i=>'ABCD'[i];
+const brief=v=>money(v,false,true);
+const make=key=>Object.assign(newSpinner(example(key),count()),{name:presets[key],key});
+const ticks=Array.from({length:100},(_,i)=>'<path transform="rotate('+i*3.6+')" stroke-width="'+(i%5?1.15:2.3)+'" d="M0 -179V'+(i%5?-175:-170)+'"/>').join('');
+const layout=document.querySelector('main');
+let wheels=[],masked=false,frame=0,totalMode=false,valid=true;
+function count(){return wheels[0]?.run.n||0}
+function orient(w,angle){
+ w.turn=angle;
+ w.q('.disk').setAttribute('transform','rotate('+angle+')');
+ for(const c of w.centers)c.el.setAttribute('transform','translate('+pos(c.mid+angle,c.r).join(' ')+')');
+}
+function drawAll(){
+ const limit=maxPayoff(wheels.map(w=>w.rows));
+ const scale=$('scale');
+ const maximum=brief(limit);
+ $('loss').textContent=limit?brief(-limit):'';
+ $('gain').textContent=limit?maximum:'';
+ scale.title='Payoff from '+brief(-limit)+' to '+maximum+'. Darker shades mean larger absolute payoffs.';
+ $('ramp').style.background=limit?'linear-gradient(to right,'+Array.from({length:41},(_,k)=>shade((k-20)*limit/20,limit)).join(',')+')':shade(0,0);
+ wheels.forEach(w=>draw(w,limit));
+}
+function draw(w,limit){
+ let at=0,arcs='',labels='',desc=[];
+ w.centers=[];
+ w.rows.forEach(({p,v},i)=>{
+  const fill=shade(v,limit),text=lightness(v,limit)<.58?'#ffffff':'#081616';
+  w.q('.lines').children[i].querySelector('.swatch').style.background=fill;
+  if(!p)return;
+  const end=at+p*3.6,mid=(at+end)/2;
+  const d='M0 0L'+pos(at,166).join(' ')+'A166 166 0 '+(p>50?1:0)+' 1 '+pos(end,166).join(' ')+'Z';
+  arcs+=p===100?'<circle r="166" fill="'+fill+'"/>':'<path d="'+d+'" fill="'+fill+'" stroke="#fffef5" stroke-width="'+(p<4?1:2.4)+'" stroke-linejoin="round"/>';
+  let caption=brief(v);
+  desc.push(p+'% chance of '+caption);
+  const r=p>=40?95:p>=24?102:112;
+  const space=2*Math.min(155-r,Math.sin(Math.min(.5,p/100)*Math.PI)*r-4);
+  if(space/(caption.length*.55)<19)caption=caption.split(' ')[0];
+  const size=Math.floor(Math.min(p>=24?37:p<12?24:32,space/(Math.max(3,caption.length)*.56)));
+  if(p>=8&&size>=12){
+   labels+='<g fill="'+text+'"><text y="0" font-size="'+size+'" font-weight="bold">'+caption+'</text><text y="'+(size*.77)+'" font-family="Arial,sans-serif" font-size="'+Math.min(21,size*.75)+'">'+p+'%</text></g>';
+   w.centers.push({r,mid});
+  }else if(p>=5){
+   labels+='<g fill="'+text+'"><text y="5" font-size="15">'+p+'%</text></g>';w.centers.push({r:122,mid});
+  }
+  at=end;
+ });
+ w.q('.wheel').setAttribute('aria-label',w.name+'. '+desc.join(', '));
+ w.q('.rotor').innerHTML=arcs;
+ w.q('.labels').innerHTML=labels;
+ w.centers.forEach((c,i)=>c.el=w.q('.labels').children[i]);
+ orient(w,w.turn);
+}
+function labelFields(){
+ document.querySelectorAll('.prefix').forEach(x=>x.textContent=currency()?unit:'');
+ document.querySelectorAll('[data-key="v"]').forEach(x=>x.setAttribute('aria-label','Payoff '+(+x.dataset.i+1)+' '+unit));
+}
+function changeUnit(){
+ const custom=$('unit').value==='custom';
+ $('unitName').hidden=!custom;
+ unit=custom?$('unitName').value.replace(/[^\p{L}\p{N} %°²³/.-]/gu,'').trim()||'units':$('unit').value;
+ labelFields();drawAll();refresh();
+}
+$('unit').onchange=()=>{changeUnit();if(!$('unitName').hidden)$('unitName').focus()};
+$('unitName').oninput=changeUnit;
+function ready(){
+ const bad=$('board').querySelector('input:invalid');
+ if(bad){bad.reportValidity();return false}
+ return true;
+}
+let automatic=false, timer;
+function setAuto(value){
+ automatic=value;clearTimeout(timer);
+ $('auto').setAttribute('aria-pressed',automatic);
+ $('auto').textContent=automatic?'Pause':'Auto spin';
+ if(value)spin(1);else controls();
+}
+$('auto').onclick=()=>setAuto(!automatic);
+function clearAll(message=''){
+ setAuto(false);
+ cancelAnimationFrame(frame);frame=0;
+ const had=count();
+ for(const w of wheels){w.run=createRun();w.target=0;orient(w,0)}
+ $('notice').textContent=had?message:'';
+ refresh();
+}
+function changed(w,rebuild=false){
+ w.key='custom';
+ if(rebuild)render();
+ else {w.q('.preset').value=w.key;drawAll()}
+ clearAll(wheels.length>1?'All spins cleared after the edit.':'Spins cleared after the edit.');
+}
+function addWheel(source){
+ if(!ready()||wheels.length>=4||frame)return;
+ const prior=count();
+ const w=source?Object.assign(newSpinner(source.rows.map(r=>({...r})),prior),{key:source.key,name:source.name.slice(0,18)+' copy'}):make(['rare','sure','fair','prize'].find(k=>!wheels.some(x=>x.key===k)));
+ wheels.push(w);
+ if(wheels.length===2)totalMode=true;
+ render();
+ $('notice').textContent=prior?'The new spinner ran '+fmt(prior)+' independent '+(prior===1?'spin':'spins')+' to match the others.':'';
+}
+function render(){
+ setAuto(false);
+ const n=wheels.length,one=n===1;
+ layout.className=one?'single':'multi';
+ $('board').style.setProperty('--size',n);
+ $('board').style.setProperty('--diameter',n===2?'278px':n===3?'248px':'211px');
+ $('board').dataset.n=n;
+ $('dock').append($('controls'));
+ $('board').replaceChildren();
+ spinButtons[0].querySelector('span').textContent=one?'Spin once':'Spin all';
+ $('more').hidden=n===4;
+ wheels.forEach((w,i)=>{
+  const el=document.createElement('article');
+  el.className='panel work';
+  el.setAttribute('aria-label','Spinner '+letter(i));
+  const q=w.q=s=>el.querySelector(s);
+  el.innerHTML='<div class="cardHeader"><span class="badge">'+letter(i)+'</span><input aria-label="Name of spinner '+letter(i)+'" class="name" maxlength="24"><button class="drop" aria-label="Remove spinner '+letter(i)+'" title="Remove spinner"><svg class="ico"><use href="#close"/></svg></button></div>'+
+    '<div class="playarea">'+$('wheelTemplate').innerHTML.replace(/shadow|metal|shade/g,t=>t+i)+(one?'<div id="shortResult" hidden></div>':'')+'</div>'+
+    '<div class="snapshot"><div class="net">Net total<strong></strong></div><div>Last spin<strong></strong></div><div class="pred">Expected value<strong></strong></div><div>Average<strong></strong></div></div>'+
+    '<div class="editLine"><button class="edit">Edit outcomes</button><button class="duplicate">Duplicate</button></div>'+
+    '<section class="settings"><div class="row"><h2 class="setupHead">Outcomes</h2>'+$('preset').innerHTML+'</div>'+
+    '<div class="head grid"><span></span><span>Probability</span><span></span><span>Payoff</span><span></span><span>Contribution</span></div>'+
+    '<div class="lines">'+rowMarkup(w.rows)+'</div>'+
+    '<div class="row tools"><button class="add">+ Add outcome</button><span class="check">Total <b>100%</b></span></div>'+
+    '<div class="answer"><div class="row"><div class="answerName">Expected value</div><strong class="ev"></strong></div><div class="equation"></div></div><div class="details"></div></section>';
+  $('board').append(el);
+  q('.ticks').innerHTML=ticks;
+  q('.name').value=w.name;
+  q('.name').oninput=e=>{w.name=e.target.value;chart()};
+  q('.preset').value=w.key;
+  q('.preset').onchange=e=>{
+   const key=e.target.value;
+   if(!ready()){e.target.value=w.key;return}
+   w.rows=example(key);
+   if(Object.values(presets).includes(w.name))w.name=presets[key];
+   w.key=key;render();clearAll('Spins cleared for the new setup.');
+  };
+  q('.drop').onclick=()=>{
+   if(!ready()||frame)return;
+   wheels.splice(i,1);
+   if(wheels.length===1)totalMode=false;
+   $('notice').textContent='';render();
+  };
+  q('.duplicate').hidden=n>=4;
+  q('.duplicate').onclick=()=>addWheel(w);
+  function expand(){
+   q('.settings').hidden=!one&&!w.open;
+   q('.edit').textContent=w.open?'Done editing':'Edit outcomes';
+   q('.edit').setAttribute('aria-expanded',!!w.open);
+  }
+  q('.edit').onclick=()=>{if(w.open&&!ready())return;w.open=!w.open;expand()};
+  expand();
+  q('.add').hidden=w.rows.length>=6;
+  q('.add').onclick=()=>{
+   if(!ready())return;
+   addSlice(w.rows);changed(w,true);
+   w.q('.lines').lastElementChild.querySelector('[data-key="v"]').focus();
+  };
+  q('.lines').onclick=e=>{
+   const btn=e.target.closest('[data-remove]');
+   if(btn&&ready()){removeSlice(w.rows,+btn.dataset.remove);changed(w,true)}
+  };
+  let base;
+  q('.lines').onfocusin=e=>{if(e.target.matches('input')){base=w.rows.map(r=>r.p);e.target.select()}};
+  q('.lines').oninput=e=>{
+   const f=e.target,k=+f.dataset.i;
+   if(f.validity.valid){
+    if(f.dataset.key==='p'){
+     const probs=adjust(base||w.rows.map(r=>r.p),k,f.valueAsNumber);
+     q('.lines').querySelectorAll('[data-key="p"]').forEach((x,j)=>{
+      w.rows[j].p=probs[j];if(k!==j)x.value=probs[j];
+     });
+    }else w.rows[k].v=Math.round(f.valueAsNumber*100);
+   }
+   changed(w);
+  };
+  if(one)q('.playarea').insertBefore($('controls'),$('shortResult'));
+ });
+ labelFields();drawAll();refresh();
+}
+function controls(){
+ $('auto').disabled=!automatic&&(!!frame||!valid);
+ for(const b of document.querySelectorAll('button[data-n],.drop,.duplicate,#more'))b.disabled=!!frame||!valid||automatic;
+}
+function refresh(){
+ valid=!$('board').querySelector('input:invalid');
+ $('warning').hidden=valid;
+ const hide=masked||!valid,one=wheels.length===1,n=count(),goal=+$('goal').value;
+ $('rounds').textContent=fmt(n)+(n===1?' spin each':' spins each');
+ const action=(masked?'Show':'Hide')+(one?' answer':' answers');
+ $('reveal').querySelector('span').textContent=action;
+ $('reveal').title=action;$('reveal').setAttribute('aria-label',action);
+ $('reveal').querySelector('use').setAttribute('href',masked?'#hidden':'#eye');
+ const scores=compareOptions(wheels.map(w=>w.rows),goal);
+ const observed=[];
+ wheels.forEach(({rows,run,q},i)=>{
+  const bad=q('.lines').querySelector(':invalid'),s=scores[i];
+  q('.wheel').style.opacity=bad?'.45':'1';
+  q('.check b').textContent=bad?'—':'100%';
+  q('.ev').textContent=hide?'?':money(s.value,true);
+  q('.equation').textContent=!valid?'Check the highlighted fields.':masked?'Multiply each payoff by its probability, then add.':
+   rows.map((r,j)=>(r.v*r.p<0?(j?' − ':'−'):(j?' + ':''))+money(Math.abs(r.p*r.v/100),true)).join('');
+  q('.lines').querySelectorAll('.term').forEach((el,j)=>el.textContent=hide?'?':money(rows[j].p*rows[j].v/100,true));
+  const a=brief(Math.min(...s.range)),b=brief(Math.max(...s.range));
+  q('.details').textContent=hide?'':(a===b?a:a+' to '+b)+' · '+s.below+'% below zero';
+  const values=[money(run.total),n?money(run.last):'—',hide?'?':money(s.value,true),n?money(run.total/n):'—'];
+  observed.push(letter(i)+' '+values[0]);
+  q('.snapshot').querySelectorAll('strong').forEach((el,j)=>el.textContent=values[j]);
+  if(one){
+   $('shortResult').hidden=!n;
+   $('shortResult').textContent='Last spin '+values[1]+' · Average '+values[3];
+   $('left').innerHTML='<div class="stats">'+['Spins','Last spin','Net total','Running average'].map((t,j)=>'<div class="stat"><span>'+t+'</span><strong>'+[fmt(n),values[1],values[0],values[3]][j]+'</strong></div>').join('')+'</div>';
+  }
+ });
+ $('simulation').textContent=one?'Simulation':totalMode?'Totals over time':'Averages over time';
+ $('status').textContent=one?'':fmt(n)+' spins each. Totals '+observed.join(', ');
+ if(!one){
+  function describe(values){
+   const ids=winners(values,goal);
+   if(ids.length===values.length)return 'All tied';
+   return new Intl.ListFormat('en').format(ids.map(letter))+(ids.length>1?' are tied':'');
+  }
+  const caption=goal>0?'Highest':'Lowest';
+  $('left').innerHTML='<div class="leader"><span>'+caption+(totalMode?' total after ':' average after ')+fmt(n)+(n===1?' spin':' spins')+'</span><b>'+(n?describe(wheels.map(w=>w.run.total)):'No spins yet')+'</b></div><div class="leader"><span>'+caption+' expected value</span><b>'+(hide?'?':describe(scores.map(s=>s.value)))+'</b></div>';
+ }
+ $('totals').setAttribute('aria-pressed',totalMode);
+ $('means').setAttribute('aria-pressed',!totalMode);
+ controls();chart();
+}
+function spin(n){
+ if(!valid||frame)return;
+ $('notice').textContent='';
+ const moves=wheels.map(w=>{
+  advance(w,n);
+  return {w,start:w.turn,delta:travel(w.turn,w.target)};
+ });
+ function finish(){
+  frame=0;
+  for(const {w} of moves){
+   orient(w,w.target);
+   if($('motion').checked){
+    w.q('.pointer').animate?.([{transform:'translateY(0)'},{transform:'translateY(4px)',offset:.33},{transform:'translateY(0)'}],{duration:105,easing:'ease-out'});
+   }
+  }
+  refresh();
+  if(automatic)timer=setTimeout(()=>spin(1),$('motion').checked?190:720);
+ }
+ if(!$('motion').checked){finish();return}
+ let begin;
+ const duration=n===1?320:270;
+ function step(now){
+  begin??=now;
+  const t=Math.min(1,Math.max(0,(now-begin)/duration));
+  if(t===1){finish();return}
+  for(const {w,start,delta} of moves)orient(w,start+delta*progress(t));
+  frame=requestAnimationFrame(step);
+ }
+ frame=requestAnimationFrame(step);controls();
+}
+function chart(){
+ const svg=$('chart'),width=svg.clientWidth,h=svg.clientHeight,n=count(),one=wheels.length===1;
+ if(!width||!wheels.length)return;
+ const show=!masked&&valid;
+ $('empty').hidden=!!n;
+ $('empty').firstElementChild.textContent=one?'Spin the wheel to start.':'Spin all to compare the results.';
+ $('legend').replaceChildren();
+ function key(text,color,dash=false){
+  const el=document.createElement('span'),sample=document.createElement('i');
+  sample.className=dash?'sample dash':'sample';
+  sample.style.borderColor=color;
+  el.append(sample,document.createTextNode(text));$('legend').append(el);
+ }
+ wheels.forEach((w,i)=>key(one?(totalMode?'Net total':'Running average'):(letter(i)+(w.name?' · '+w.name:'')),inks[i]));
+ if(show)key(totalMode?'Expected total':'Expected value',one?'#ac622d':'#596b65',true);
+ const limit=Math.max(1,n||10);
+ const steps=Math.max(1,Math.floor(n/(2*width)));
+ let low=Infinity,high=-Infinity;
+ function include(v){low=Math.min(low,v);high=Math.max(high,v)}
+ if(totalMode)include(0);
+ const lines=wheels.map(w=>{
+  const points=[],ev=expected(w.rows);
+  if(totalMode)points.push([0,0]);
+  if(show)include(ev*(totalMode?limit:1));
+  if(!n)w.rows.filter(r=>r.p).forEach(r=>include(r.v*(totalMode?limit:1)));
+  if(n){
+   if(!totalMode){include(w.run.min);include(w.run.max)}
+   for(let k=1;k<=n;k+=steps){
+    const y=w.run.points[k-1]*(totalMode?k:1);
+    points.push([k,y]);include(y);
+   }
+   const end=w.run.total/(totalMode?1:n);
+   if(points.at(-1)[0]!==n)points.push([n,end]);
+   include(end);
+  }
+  return {ev,points};
+ });
+ if(low===high){low-=100;high+=100}
+ const step=Math.max(.01,10**Math.floor(Math.log10((high-low)/2)));
+ low=Math.floor(low/step)*step;high=Math.ceil(high/step)*step;
+ const label=v=>money(v,true,true).split(' ')[0];
+ const ticks=[low,(low+high)/2,high];
+ const left=Math.max(...ticks.map(t=>label(t).length))*7.6+10,right=width-16;
+ const X=k=>left+(right-left)*k/limit,Y=v=>h-29-(h-48)*(v-low)/(high-low);
+ const txt=(x,y,t,anchor)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="13" fill="#52635e">'+t+'</text>';
+ let html='';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4,y=Y(v);
+  html+='<path d="M'+left+' '+y+'H'+right+'" stroke="#dde3dd"/>';
+  if(j%2===0)html+=txt(left-8,y+4,label(v),'end');
+ }
+ const xt=Math.min(limit,width<450||limit===10?2:4);
+ for(let j=0;j<=xt;j++){
+  const k=Math.round(limit*j/xt);
+  html+=txt(X(k),h-6,fmt(k),j===xt?'end':j?'middle':'start');
+ }
+ if(show){
+  const grouped=new Map();
+  lines.forEach(({ev},i)=>grouped.set(ev,grouped.has(ev)?'#596b65':one?'#ac622d':inks[i]));
+  for(const [ev,color] of grouped){
+   html+='<path d="M'+left+' '+Y(totalMode?0:ev)+'L'+right+' '+Y(totalMode?ev*limit:ev)+'" stroke="'+color+'" stroke-width="2" stroke-dasharray="6 5" fill="none"/>';
+  }
+ }
+ if(n)lines.forEach(({points},i)=>{
+  const path=points.map(([k,v],j)=>(j?'L':'M')+X(k).toFixed(2)+' '+Y(v).toFixed(2)).join('');
+  html+='<path d="'+path+'" fill="none" stroke="'+inks[i]+'" stroke-width="2.3" stroke-linejoin="round"/><circle cx="'+X(n)+'" cy="'+Y(points.at(-1)[1])+'" r="4" fill="'+inks[i]+'"/>';
+ });
+ svg.innerHTML=html;
+ svg.setAttribute('aria-label',(totalMode?'Cumulative payoffs':'Running averages')+' by spin. '+wheels.map((w,i)=>letter(i)+' '+w.name+' '+(n?money(w.run.total/(totalMode?1:n)):'No spins yet')).join('. '));
+}
+for(const b of spinButtons)b.onclick=()=>spin(+b.dataset.n);
+$('more').onclick=()=>addWheel();
+$('goal').onchange=refresh;
+$('reveal').onclick=()=>{masked=!masked;refresh()};
+$('clear').onclick=$('clearAll').onclick=()=>clearAll();
+$('totals').onclick=()=>{totalMode=true;refresh()};
+$('means').onclick=()=>{totalMode=false;refresh()};
+$('help').onclick=()=>$('guide').showModal();
+function reset(){
+ cancelAnimationFrame(frame);frame=0;
+ wheels=[];masked=false;totalMode=false;
+ $('unit').value=unit='$';$('unitName').value='';$('unitName').hidden=true;
+ $('goal').value='1';$('notice').textContent='';
+ wheels.push(make('prize'));render();
+}
+$('resetAll').onclick=reset;
+reset();
+new ResizeObserver(chart).observe($('chart'));
+
+</script>
+</body></html>
