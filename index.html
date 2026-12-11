@@ -120,12 +120,17 @@ dialog{border:1px solid var(--line);border-radius:16px;max-width:min(490px,92vw)
 @media(min-width:901px) and (max-height:970px){.multi .wheel{max-width:211px}.multi .cardHeader{padding:7px 14px 2px}.multi .editLine{margin:2px 12px 4px}.multi .playarea{padding-bottom:4px}.multi #chart{height:141px}}
 @media(max-width:900px){#bar{justify-content:center;gap:4px 13px}#auto{min-height:38px}.multi .sim{padding:14px}}
 @media(max-width:590px){.spinGroup{display:contents}#bar{gap:4px 7px}.multi #bar{padding:8px 4px}.multi #bar .cluster{gap:7px}.multi #bar button,#rounds{font-size:.88rem}#auto{padding:0 9px}.multi .controls button{padding:0 9px}.multi .cardHeader button{min-height:31px}}
-.motionLabel{display:flex;align-items:center;gap:9px;margin-top:18px;color:var(--green);font-weight:600}
-#motion{appearance:auto;accent-color:var(--green);width:18px;height:18px}
-#motion:focus-visible{outline:2px solid var(--green)!important}
+#speedBox{display:flex;gap:8px;align-items:center;font-size:.94rem}
+#sound{min-width:112px}
+@media(max-width:680px){#sound{min-width:34px;padding:0 5px}#sound span{display:none}}
+@media(max-width:380px){.actions{gap:0}.actions button{width:31px}.title{gap:5px}}
+@media(max-width:970px){.scale{order:3;width:100%;justify-content:center}}
+@media(max-width:650px){#speedBox{order:4;width:100%;justify-content:center;font-size:.9rem}#speedBox select{min-height:34px}#speedBox .ico{top:7px}}
 </style></head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="speaker" viewBox="0 0 24 24"><path d="M11 4 6 9H2v6h4l5 5zM15 9a4 4 0 0 1 0 6M18 5a9 9 0 0 1 0 14"/></symbol>
+<symbol id="muted" viewBox="0 0 24 24"><path d="M11 4 6 9H2v6h4l5 5zM16 9l6 6m-6 0 6-6"/></symbol>
 <symbol id="reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></symbol>
 <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9.2 9a2.85 2.85 0 1 1 4.6 2.3C12.6 12.1 12 12.5 12 14m0 3v.1"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
@@ -138,6 +143,7 @@ dialog{border:1px solid var(--line);border-radius:16px;max-width:min(490px,92vw)
 <svg class="brand" viewBox="0 0 44 44" aria-hidden="true"><path fill="#19776a" d="M23 2a20 20 0 0 1 0 40Z"/><path fill="#d75d64" d="M20 2v19L2 27A20 20 0 0 1 20 2Z"/><path fill="#05564c" d="M20 24v18A20 20 0 0 1 3 30Z"/></svg>
 <h1>Expected Value</h1></div>
 <div class="actions">
+<button id="sound" aria-label="Sound" aria-pressed="true"><svg class="ico"><use href="#speaker"/></svg><span>Sound on</span></button>
 <button id="help" aria-label="How it works" title="How it works"><svg class="ico"><use href="#question"/></svg><span>How it works</span></button>
 <div class="rule"></div>
 <button id="resetAll" aria-label="Reset all" title="Reset all"><svg class="ico"><use href="#reset"/></svg><span>Reset all</span></button>
@@ -146,6 +152,9 @@ dialog{border:1px solid var(--line);border-radius:16px;max-width:min(490px,92vw)
 <div class="cluster"><button id="more" class="outline"><svg class="ico" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>Add spinner</button>
 <button id="reveal"><svg class="ico"><use href="#eye"/></svg><span>Hide answer</span></button></div>
 <div class="scale" id="scale"><b>Payoff</b><span id="loss"></span><i id="ramp"></i><span id="gain"></span></div>
+<div id="speedBox"><label for="speed">Spin speed</label><div class="select">
+<select id="speed"><option value="2400" selected>Slow</option><option value="600">Fast</option><option value="0">Off</option></select>
+<svg class="ico" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></div></div>
 <div class="unitBox"><label for="unit">Units</label><div class="select"><select id="unit">
 <option value="$">Dollars</option><option value="€">Euros</option><option value="£">Pounds</option>
 <option value="pts">Points</option><option value="utils">Utility</option><option value="lives">Lives</option>
@@ -174,7 +183,7 @@ dialog{border:1px solid var(--line);border-radius:16px;max-width:min(490px,92vw)
 <dialog id="guide" aria-labelledby="guideTitle">
 <div class="row"><h2 id="guideTitle">How it works</h2><form method="dialog"><button aria-label="Close"><svg class="ico"><use href="#close"/></svg></button></form></div>
 
-<label class="motionLabel"><input type="checkbox" id="motion"> Animate spins</label>
+<p><b>Spin speed</b> controls how long the wheel rotates. Slow is the default. Larger batches spin longer and make more turns. Choose Off for instant results. Sound starts on. Each batch blip marks new results on the graph. A chime marks the last spin. Use the speaker button to mute.</p>
 <p><b>Read the wheel.</b> Slice size shows probability. Teal means a positive payoff, red means a negative payoff, and zero is neutral. Larger absolute payoffs appear darker. The largest absolute payoff across all displayed wheels sets both ends of the scale. To find the expected value, multiply each payoff by its probability and add the results.</p>
 <p><b>Try a prediction.</b> Hide the answer. Can you earn the expected value in one spin? Try ten spins and then a thousand. Each pointer shows the last result in the batch. With multiple wheels, Auto spin repeats a round until you pause.</p>
 <p><b>Add a spinner</b> to run independent trials side by side. New spinners automatically run as many trials as the others have already had. Removing a spinner keeps the remaining results. Editing probabilities or payoffs starts a fresh run for everyone.</p>
@@ -298,19 +307,66 @@ function shade(value,limit){
  const c=value<0?Math.min(.166,l*.39,(1-l)*.50):Math.min(.122,l*.175,(1-l)*.62);
  return 'oklch('+l.toFixed(5)+' '+c.toFixed(5)+' '+(value<0?24:179)+')';
 }
-// One full turn plus the distance to the target. Brake over the last part.
-function travel(from,target){
- return 360+(360+target-from)%360;
+// Each tenfold increase adds one complete turn and a short time increment.
+function batchSteps(n){return Math.round(Math.log10(n))}
+function spinDuration(base,n){
+ return base?base+batchSteps(n)*(base===2400?900:450):0;
+}
+function travel(from,target,n=1){
+ return 360*(1+batchSteps(n))+(360+target-from)%360;
 }
 function progress(t){
  const coast=.32;
  if(t<=coast)return t*2/(1+coast);
  return 1-(1-t)**2/(1-coast**2);
 }
+// Map equal angular steps to elapsed time, so ticks never get closer together.
+// A small linear component keeps the final data point near the preceding ones.
+function beatTime(fraction,weight){
+ const coast=.32;
+ const inverse=fraction<=progress(coast)
+  ?fraction*(1+coast)/2
+  :1-Math.sqrt((1-fraction)*(1-coast**2));
+ return (1-weight)*fraction+weight*inverse;
+}
+function rhythm(n,duration,angle){
+ if(!duration)return [{at:0,count:n,kind:'land'}];
+ const events=[];
+ if(n===1){
+  const beats=Math.max(4,Math.min(Math.round(angle/18),Math.floor(duration/95)));
+  for(let i=0;i<beats;i++){
+   events.push({at:duration*beatTime(i/beats,1),kind:'tick'});
+  }
+ }else{
+  const groups=Math.min([1,10,18,28][batchSteps(n)],Math.floor(duration/92));
+  for(let i=1;i<=groups;i++){
+   events.push({at:duration*beatTime((i-.5)/groups,.46),kind:'tick'});
+   if(i<groups)events.push({at:duration*beatTime(i/groups,.46),kind:'blip',
+    count:Math.round(n*i/groups),index:i-1});
+  }
+ }
+ events.push({at:duration,count:n,kind:'land'});
+ return events;
+}
+// Draw once. Keep the random samples so the animation can reveal the exact
+// same series in groups, regardless of frame rate, mute or animation speed.
+function planMove(w,n,random=Math.random){
+ const samples=Array.from({length:n},()=>random());
+ const i=choose(w.rows,samples[n-1]);
+ w.target=landingAngle(w.rows,i,random());
+ return {w,samples,done:0,start:w.turn,delta:travel(w.turn,w.target,n)};
+}
+function revealThrough(move,count){
+ const {w,samples}=move;
+ simulate(w.rows,w.run,count-move.done,()=>samples[move.done++]);
+}
+function landingAngle(rows,index,position){
+ const start=rows.slice(0,index).reduce((a,r)=>a+r.p,0);
+ return 360-3.6*(start+rows[index].p*(.2+.6*position));
+}
 function advance(w,n,random=Math.random){
  const index=simulate(w.rows,w.run,n,random);
- const start=w.rows.slice(0,index).reduce((a,r)=>a+r.p,0);
- w.target=360-3.6*(start+w.rows[index].p*(.2+.6*random()));
+ w.target=landingAngle(w.rows,index,random());
 }
 function newSpinner(rows,prior=0,random=Math.random){
  const w={rows,run:createRun(),turn:0,target:0};
@@ -326,8 +382,7 @@ function winners(values,goal){
 <script>
 "use strict";
 const $=s=>document.getElementById(s);
-const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-$('motion').checked=!reduced.matches;
+$('speed').value='2400';
 const spinButtons=[...document.querySelectorAll('[data-n]')];
 const pos=(angle,d)=>[d*Math.sin(angle*Math.PI/180),-d*Math.cos(angle*Math.PI/180)];
 const fmt=(n)=>n.toLocaleString('en-US');
@@ -421,7 +476,7 @@ function setAuto(value){
 $('auto').onclick=()=>setAuto(!automatic);
 function clearAll(message=''){
  setAuto(false);
- cancelAnimationFrame(frame);frame=0;
+ cancelSpin();
  const had=count();
  for(const w of wheels){w.run=createRun();w.target=0;orient(w,0)}
  $('notice').textContent=had?message:'';
@@ -571,34 +626,145 @@ function refresh(){
  $('means').setAttribute('aria-pressed',!totalMode);
  controls();chart();
 }
+// The audio clock carries the rhythm even if the browser skips a video frame.
+let context,bus,soundOn=true,playing=null,chartEnd=0;
+const voices=new Set();
+function stopAudio(){
+ if(!context)return;
+ const now=context.currentTime;
+ for(const voice of voices){
+  voice.env.gain.cancelScheduledValues(now);
+  voice.env.gain.setTargetAtTime(.0001,now,.003);
+  voice.source.stop(now+.015);
+ }
+ voices.clear();
+}
+function soundState(enabled){
+ soundOn=enabled;
+ const button=$('sound');
+ button.setAttribute('aria-pressed',String(enabled));
+ button.title=enabled?'Mute sound':'Enable sound';
+ button.querySelector('span').textContent=enabled?'Sound on':'Sound off';
+ button.querySelector('use').setAttribute('href',enabled?'#speaker':'#muted');
+ if(!enabled)stopAudio();
+}
+function unavailable(){
+ soundState(false);
+ $('notice').textContent='This browser could not play sound. You can still spin the wheels.';
+}
+function unlockAudio(){
+ if(!soundOn)return false;
+ try{
+  if(!context){
+   const Audio=window.AudioContext||window.webkitAudioContext;
+   context=new Audio();
+   bus=context.createGain();bus.gain.value=.55;bus.connect(context.destination);
+  }
+  if(context.state==='suspended'||context.state==='interrupted')context.resume().catch(unavailable);
+  return true;
+ }catch{unavailable();return false}
+}
+function note(start,from,to,volume,length,type='sine'){
+ const source=context.createOscillator(),env=context.createGain();
+ source.type=type;
+ source.frequency.setValueAtTime(from,start);
+ source.frequency.exponentialRampToValueAtTime(to,start+length);
+ env.gain.setValueAtTime(.0001,start);
+ env.gain.exponentialRampToValueAtTime(volume,start+.003);
+ env.gain.exponentialRampToValueAtTime(.0001,start+length);
+ source.connect(env);env.connect(bus);
+ const voice={source,env};voices.add(voice);
+ source.onended=()=>{voices.delete(voice);source.disconnect();env.disconnect()};
+ source.start(start);source.stop(start+length+.01);
+}
+function tick(start,quiet){
+ note(start,1120,510,quiet ? .042 : .085,.043,'triangle');
+ note(start,510,240,quiet ? .036 : .068,.053);
+}
+function blip(start,index){
+ const f=[659.25,783.99,880,783.99,987.77,880][index%6];
+ note(start,f*.91,f,.112,.105);
+ note(start,f*2,f*1.99,.024,.055);
+}
+function chime(start){
+ note(start,659,655,.125,.26);
+ note(start+.06,988,984,.078,.28);
+}
+function schedule(track){
+ if(!unlockAudio())return;
+ const elapsed=Math.max(0,performance.now()-track.begin);
+ const origin=context.currentTime+.018-elapsed/1000;
+ for(const event of track.events){
+  if(event.at<elapsed-10&&elapsed>20)continue;
+  const at=Math.max(context.currentTime+.003,origin+event.at/1000);
+  if(event.kind==='tick')tick(at,track.n>1);
+  else if(event.kind==='blip')blip(at,event.index);
+  else chime(at);
+ }
+}
+$('sound').onclick=()=>{
+ soundState(!soundOn);
+ if(soundOn){
+  if(playing)schedule(playing);
+  else if(unlockAudio())tick(context.currentTime+.01,false);
+ }
+};
+soundState(true);
+function cancelSpin(){
+ cancelAnimationFrame(frame);frame=0;
+ playing=null;chartEnd=0;
+ stopAudio();
+ $('left').removeAttribute('aria-busy');
+ $('status').removeAttribute('aria-busy');
+}
 function spin(n){
  if(!valid||frame)return;
  $('notice').textContent='';
- const moves=wheels.map(w=>{
-  advance(w,n);
-  return {w,start:w.turn,delta:travel(w.turn,w.target)};
- });
+ const duration=spinDuration(Number($('speed').value),n);
+ const moves=wheels.map(w=>planMove(w,n));
+ const events=rhythm(n,duration,moves[0].delta);
+ stopAudio();
+ // Create the context on the first user gesture, before starting the clock.
+ if(soundOn)unlockAudio();
+ const track={events,n,begin:performance.now()+18};
+ playing=track;
+ chartEnd=count()+n;
+ if(soundOn)schedule(track);
  function finish(){
-  frame=0;
-  for(const {w} of moves){
+  frame=0;playing=null;chartEnd=0;
+  for(const move of moves){
+   const {w}=move;
+   revealThrough(move,n);
    orient(w,w.target);
-   if($('motion').checked){
+   if(duration){
     w.q('.pointer').animate?.([{transform:'translateY(0)'},{transform:'translateY(4px)',offset:.33},{transform:'translateY(0)'}],{duration:105,easing:'ease-out'});
    }
   }
   refresh();
-  if(automatic)timer=setTimeout(()=>spin(1),$('motion').checked?190:720);
+  $('left').removeAttribute('aria-busy');
+  $('status').removeAttribute('aria-busy');
+  if(automatic)timer=setTimeout(()=>spin(1),duration?360:900);
  }
- if(!$('motion').checked){finish();return}
- let begin;
- const duration=n===1?320:270;
+ if(!duration){finish();return}
+ let next=0;
  function step(now){
-  begin??=now;
-  const t=Math.min(1,Math.max(0,(now-begin)/duration));
-  if(t===1){finish();return}
-  for(const {w,start,delta} of moves)orient(w,start+delta*progress(t));
+  const elapsed=Math.max(0,now-track.begin);
+  if(elapsed>=duration){finish();return}
+  const fraction=progress(elapsed/duration);
+  for(const {w,start,delta} of moves)orient(w,start+delta*fraction);
+  let through=0;
+  while(next<events.length&&events[next].at<=elapsed){
+   const event=events[next++];
+   if(event.kind==='blip')through=event.count;
+  }
+  if(through){
+   for(const move of moves)revealThrough(move,through);
+   refresh();
+  }
   frame=requestAnimationFrame(step);
  }
+ $('left').setAttribute('aria-busy','true');
+ $('status').setAttribute('aria-busy','true');
  frame=requestAnimationFrame(step);controls();
 }
 function chart(){
@@ -616,7 +782,7 @@ function chart(){
  }
  wheels.forEach((w,i)=>key(one?(totalMode?'Net total':'Running average'):(letter(i)+(w.name?' · '+w.name:'')),inks[i]));
  if(show)key(totalMode?'Expected total':'Expected value',one?'#ac622d':'#596b65',true);
- const limit=Math.max(1,n||10);
+ const limit=Math.max(1,chartEnd||n||10);
  const steps=Math.max(1,Math.floor(n/(2*width)));
  let low=Infinity,high=-Infinity;
  function include(v){low=Math.min(low,v);high=Math.max(high,v)}
@@ -680,7 +846,7 @@ $('totals').onclick=()=>{totalMode=true;refresh()};
 $('means').onclick=()=>{totalMode=false;refresh()};
 $('help').onclick=()=>$('guide').showModal();
 function reset(){
- cancelAnimationFrame(frame);frame=0;
+ cancelSpin();
  wheels=[];masked=false;totalMode=false;
  $('unit').value=unit='$';$('unitName').value='';$('unitName').hidden=true;
  $('goal').value='1';$('notice').textContent='';
